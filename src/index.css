@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+:root {
+  --font-inter: "Inter", sans-serif;
+}
+
+body {
+  font-family: var(--font-inter);
+  background-color: #0F172A; /* Navy dark mode base */
+  color: #F8FAFC;
+}
