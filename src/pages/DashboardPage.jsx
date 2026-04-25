@@ -9,6 +9,7 @@ import { useAssetSensorHistory } from '../hooks/useAssetSensorHistory';
 import AddAssetModal from '../components/AddAssetModal';
 import SensorChart from '../components/charts/SensorChart';
 import AlertList from '../components/alerts/AlertList';
+import AssetMap from '../components/charts/AssetMap';
 
 // ── Asset Card for the Grid View ──
 const AssetCard = ({ asset, onClick }) => {
@@ -103,6 +104,10 @@ const AssetDetailView = ({ assetId, onBack }) => {
   const rfidTag = live?.rfid?.last_tag ?? 'N/A';
   const rfidAuth = live?.rfid?.authorized ?? true;
 
+  const demoGps = { lat: 34.0522, lng: -118.2437 }; // Demo location (Los Angeles)
+  const isDemoGps = !live?.gps;
+  const displayGps = live?.gps || demoGps;
+
   return (
     <>
       <div className="mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
@@ -155,27 +160,16 @@ const AssetDetailView = ({ assetId, onBack }) => {
           </div>
 
           <div className="relative overflow-hidden p-0 rounded-2xl bg-slate-900/40 backdrop-blur-md border border-white/10 shadow-lg min-h-[300px] group">
-            {/* Background Map Image */}
-            <div 
-              className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:opacity-50 transition-opacity grayscale-[0.5] group-hover:grayscale-0"
-              style={{ backgroundImage: `url('/tactical_dark_map_ui_1777057924244.png')` }}
-            ></div>
-            
-            {/* Overlay Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
-
-            {/* Live Marker */}
-            {live?.gps && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="relative">
-                  <div className="absolute inset-0 w-8 h-8 -left-4 -top-4 bg-blue-500/30 rounded-full animate-ping"></div>
-                  <div className="absolute inset-0 w-4 h-4 -left-2 -top-2 bg-blue-500 rounded-full border-2 border-white shadow-[0_0_15px_rgba(59,130,246,0.8)]"></div>
-                </div>
-              </div>
-            )}
+            <div className="absolute inset-0">
+              <AssetMap 
+                lat={displayGps.lat} 
+                lng={displayGps.lng} 
+                assetName={meta?.name || assetId} 
+              />
+            </div>
 
             {/* Info Overlay */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between">
+            <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between z-[20] pointer-events-none">
               <div className="flex flex-col gap-1">
                 <h3 className="text-sm font-semibold text-white/90 uppercase tracking-widest flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-blue-400" />
@@ -184,23 +178,32 @@ const AssetDetailView = ({ assetId, onBack }) => {
                 <div className="flex items-center gap-3 mt-1">
                   <div className="px-2 py-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-lg">
                     <span className="text-xs font-mono text-blue-400">LAT: </span>
-                    <span className="text-xs font-mono text-white/80">{live?.gps?.lat?.toFixed(6) || '—'}</span>
+                    <span className="text-xs font-mono text-white/80">{displayGps.lat.toFixed(6)}</span>
                   </div>
                   <div className="px-2 py-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-lg">
                     <span className="text-xs font-mono text-blue-400">LNG: </span>
-                    <span className="text-xs font-mono text-white/80">{live?.gps?.lng?.toFixed(6) || '—'}</span>
+                    <span className="text-xs font-mono text-white/80">{displayGps.lng.toFixed(6)}</span>
                   </div>
+                  {isDemoGps && (
+                    <div className="px-2 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center gap-1">
+                      <AlertTriangle className="w-3 h-3 text-amber-400" />
+                      <span className="text-xs font-bold text-amber-400">DEMO DATA</span>
+                    </div>
+                  )}
                 </div>
               </div>
               
-              <button className="px-4 py-2 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/30 text-blue-400 rounded-xl text-xs font-bold transition-all backdrop-blur-md">
+              <button 
+                onClick={() => window.open(`https://www.google.com/maps?q=${displayGps.lat},${displayGps.lng}`, '_blank')}
+                className="px-4 py-2 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/30 text-blue-400 rounded-xl text-xs font-bold transition-all backdrop-blur-md pointer-events-auto"
+              >
                 OPEN MAPS
               </button>
             </div>
 
             {/* Corner Accents */}
-            <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-blue-500/30"></div>
-            <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-blue-500/30"></div>
+            <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-blue-500/30 z-[20] pointer-events-none"></div>
+            <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-blue-500/30 z-[20] pointer-events-none"></div>
           </div>
 
         </div>
