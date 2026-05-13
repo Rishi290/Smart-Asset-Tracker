@@ -1,14 +1,15 @@
 import React from 'react';
-import { Bell, User, Cpu, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bell, User, Cpu } from 'lucide-react';
 import { useAuth } from '../../firebase/auth';
 import AssetSelector from './AssetSelector';
 
 const Navbar = ({ assets = [], selectedAssetId, onSelectAsset, onAddAssetClick, onRemoveAsset }) => {
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
 
   return (
     <nav className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 bg-[#0b1326]/80 backdrop-blur-md border-b border-white/10">
-      <div className="flex items-center gap-3">
+      <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
         <div className="p-2 bg-blue-500/20 rounded-lg border border-blue-500/30">
           <Cpu className="w-6 h-6 text-blue-400" />
         </div>
@@ -16,7 +17,7 @@ const Navbar = ({ assets = [], selectedAssetId, onSelectAsset, onAddAssetClick, 
           <h1 className="font-bold tracking-tight text-white/90 text-xl">Asset Guardian</h1>
           <p className="text-xs text-white/50 tracking-wider uppercase font-medium">IoT Sentinel System</p>
         </div>
-      </div>
+      </Link>
       
       <div className="flex items-center gap-6">
         <AssetSelector
@@ -35,10 +36,8 @@ const Navbar = ({ assets = [], selectedAssetId, onSelectAsset, onAddAssetClick, 
           
           <div className="flex items-center gap-3 pl-4 border-l border-white/10">
             <div className="hidden md:block text-right">
-              <div className="text-sm font-medium text-white/90">{currentUser?.email || 'User'}</div>
-              <button onClick={() => logout()} className="text-xs text-red-400 hover:text-red-300 flex items-center gap-1 justify-end w-full mt-0.5">
-                <LogOut className="w-3 h-3" /> Sign Out
-              </button>
+              <div className="text-sm font-medium text-white/90">{currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User'}</div>
+              <div className="text-xs text-white/40">{currentUser?.email}</div>
             </div>
             <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-blue-400 p-[2px]">
               <div className="w-full h-full bg-[#0b1326] rounded-full flex items-center justify-center border border-black/50 overflow-hidden">

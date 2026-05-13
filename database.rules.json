@@ -1,5 +1,9 @@
 {
   "rules": {
+    "HealthcareAssets": {
+      ".read": "auth != null",
+      ".write": true
+    },
     "assets": {
       "$assetId": {
         ".read": "auth != null",

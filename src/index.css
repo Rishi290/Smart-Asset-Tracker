@@ -1,10 +1,4 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
-
-/* Leaflet dark theme tweaks to match the UI */
-.leaflet-container {
-  background: transparent !important;
-}
 
 :root {
   --font-inter: "Inter", sans-serif;

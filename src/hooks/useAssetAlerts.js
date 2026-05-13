@@ -51,6 +51,7 @@ export const useAssetAlerts = (assetId, limit = 50) => {
 
   const resolveAlert = async (alertId) => {
     if (!assetId || !alertId) return;
+    
     try {
       await update(ref(db, `assets/${assetId}/alerts/${alertId}`), {
         resolved: true,
@@ -62,3 +63,4 @@ export const useAssetAlerts = (assetId, limit = 50) => {
 
   return { alerts, loading, resolveAlert };
 };
+

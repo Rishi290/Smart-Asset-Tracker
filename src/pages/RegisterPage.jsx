@@ -8,12 +8,14 @@ const RegisterPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleEmailSubmit = async (e) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       return setError('Passwords do not match');
@@ -22,7 +24,6 @@ const RegisterPage = () => {
     setLoading(true);
     try {
       await register(email, password);
-      // In a real app, you might update the user's profile with 'name' here
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Failed to create an account');
@@ -34,7 +35,7 @@ const RegisterPage = () => {
   return (
     <div className="min-h-screen bg-[#0b1326] flex items-center justify-center p-4 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(59,130,246,0.15),rgba(255,255,255,0))]">
       <div className="w-full max-w-md p-8 rounded-3xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
-        <div className="flex flex-col items-center mb-8">
+        <div className="flex flex-col items-center mb-6">
           <div className="p-3 bg-blue-500/20 rounded-2xl border border-blue-500/30 mb-4">
             <Cpu className="w-8 h-8 text-blue-400" />
           </div>
@@ -49,7 +50,7 @@ const RegisterPage = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleEmailSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-white/70 mb-1.5">Full Name</label>
             <div className="relative">

@@ -2,28 +2,12 @@ import React, { useState } from 'react';
 import AppLayout from '../components/layout/AppLayout';
 import { Settings2, Save, Wifi, Database, Terminal, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useUserAssets } from '../hooks/useUserAssets';
-import { seedDemoData } from '../utils/seedDemoData';
+
 
 const SettingsPage = () => {
   const { assets, loading, addAsset, removeAsset } = useUserAssets();
   const [selectedAssetId, setSelectedAssetId] = useState(null);
-  const [seeding, setSeeding] = useState(false);
-  const [seedResult, setSeedResult] = useState(null);
 
-  const handleSeedData = async () => {
-    if (!selectedAssetId) return;
-    setSeeding(true);
-    setSeedResult(null);
-    try {
-      const result = await seedDemoData(selectedAssetId);
-      setSeedResult({ success: true, ...result });
-      setTimeout(() => setSeedResult(null), 5000);
-    } catch (err) {
-      setSeedResult({ success: false, message: err.message });
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const selectedAsset = assets.find(a => a.id === selectedAssetId);
 
@@ -78,61 +62,7 @@ const SettingsPage = () => {
           </div>
         </div>
 
-        {/* Developer Tools */}
-        <div className="p-8 rounded-3xl bg-slate-900/40 backdrop-blur-md border border-white/10 shadow-lg">
-          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
-            <Terminal className="w-5 h-5 text-amber-400" />
-            <h3 className="text-lg font-medium text-white/90">Developer Tools</h3>
-          </div>
-          
-          <div className="space-y-6">
-            <div>
-              <h4 className="text-sm font-medium text-white/70 mb-2">Demo Data Generation</h4>
-              <p className="text-xs text-white/40 mb-4">
-                Populate the selected asset with 24 hours of simulated sensor history and sample security alerts.
-              </p>
-              
-              <button 
-                onClick={handleSeedData}
-                disabled={!selectedAssetId || seeding}
-                className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${
-                  !selectedAssetId || seeding 
-                    ? 'bg-white/5 text-white/20 cursor-not-allowed' 
-                    : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20'
-                }`}
-              >
-                {seeding ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Database className="w-4 h-4" />
-                )}
-                {seeding ? 'Generating Data...' : 'Seed Demo Data'}
-              </button>
 
-              {seedResult && (
-                <div className={`mt-4 p-4 rounded-xl border flex items-start gap-3 ${
-                  seedResult.success 
-                    ? 'bg-green-500/10 border-green-500/20 text-green-400' 
-                    : 'bg-red-500/10 border-red-500/20 text-red-400'
-                }`}>
-                  {seedResult.success ? (
-                    <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-                  )}
-                  <div>
-                    <p className="text-sm font-medium">{seedResult.success ? 'Success!' : 'Failed'}</p>
-                    <p className="text-xs opacity-80 mt-1">
-                      {seedResult.success 
-                        ? `Added ${seedResult.sensorEntries} sensor entries and ${seedResult.alertEntries} alerts.`
-                        : seedResult.message}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
 
         {/* Alert Thresholds */}
         <div className="p-8 rounded-3xl bg-slate-900/40 backdrop-blur-md border border-white/10 shadow-lg">

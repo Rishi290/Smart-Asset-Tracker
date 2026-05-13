@@ -7,6 +7,7 @@ export const useUserAssets = () => {
   const { currentUser } = useAuth();
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hiddenAssets, setHiddenAssets] = useState(new Set());
 
   useEffect(() => {
     if (!currentUser) {
@@ -19,6 +20,7 @@ export const useUserAssets = () => {
 
     const unsubscribe = onValue(userAssetsRef, async (snapshot) => {
       const val = snapshot.val();
+
       if (!val) {
         setAssets([]);
         setLoading(false);
@@ -40,33 +42,72 @@ export const useUserAssets = () => {
       });
 
       const resolved = await Promise.all(assetPromises);
-      setAssets(resolved);
+      
+      // Filter out any Firebase assets that are hidden
+      setAssets(resolved.filter(a => !hiddenAssets.has(a.id)));
       setLoading(false);
     }, () => {
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [currentUser]);
+  }, [currentUser, hiddenAssets]);
 
   const addAsset = async (assetId, meta) => {
     if (!currentUser) return;
     // Link asset to user
     await set(ref(db, `users/${currentUser.uid}/assets/${assetId}`), true);
-    // Write asset meta
-    await set(ref(db, `assets/${assetId}/meta`), {
+    // Write asset meta (including route details)
+    const metaPayload = {
       name: meta.name || assetId,
       type: meta.type || 'ESP32',
       location: meta.location || 'Unknown',
       addedAt: Date.now(),
       owner: currentUser.uid,
-    });
+    };
+    // Add source if provided
+    if (meta.source) {
+      metaPayload.source = {
+        address: meta.source.address || '',
+        lat: meta.source.lat || null,
+        lng: meta.source.lng || null,
+        name: meta.source.name || '',
+      };
+    }
+    // Add destination if provided
+    if (meta.destination) {
+      metaPayload.destination = {
+        address: meta.destination.address || '',
+        lat: meta.destination.lat || null,
+        lng: meta.destination.lng || null,
+        name: meta.destination.name || '',
+      };
+    }
+    await set(ref(db, `assets/${assetId}/meta`), metaPayload);
   };
 
   const removeAsset = async (assetId) => {
     if (!currentUser) return;
-    await remove(ref(db, `users/${currentUser.uid}/assets/${assetId}`));
+    
+    // Hide from local state immediately for responsiveness
+    setHiddenAssets(prev => {
+      const next = new Set(prev);
+      next.add(assetId);
+      return next;
+    });
+    
+    try {
+      await remove(ref(db, `users/${currentUser.uid}/assets/${assetId}`));
+    } catch (err) {
+      console.error("Failed to remove asset:", err);
+    }
   };
 
-  return { assets, loading, addAsset, removeAsset };
+  const completeAsset = async (assetId) => {
+    // For now, completing an asset just removes/archives it from the active list
+    await removeAsset(assetId);
+  };
+
+  return { assets, loading, addAsset, removeAsset, completeAsset };
 };
+

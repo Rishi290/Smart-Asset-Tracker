@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ref, onValue, query, orderByChild, limitToLast, update, off } from 'firebase/database';
+import { ref, onValue, query, orderByChild, limitToLast, update } from 'firebase/database';
 import { db } from '../firebase/config';
 
 /**
@@ -20,6 +20,7 @@ export const useAggregateAlerts = (assetIds = [], limitPerAsset = 20) => {
     setLoading(true);
     const unsubscribes = [];
 
+    // Subscribe to assets from Firebase
     assetIds.forEach((assetId) => {
       const alertsRef = query(
         ref(db, `assets/${assetId}/alerts`),
@@ -65,6 +66,7 @@ export const useAggregateAlerts = (assetIds = [], limitPerAsset = 20) => {
 
   const resolveAlert = async (assetId, alertId) => {
     if (!assetId || !alertId) return;
+    
     try {
       await update(ref(db, `assets/${assetId}/alerts/${alertId}`), {
         resolved: true,

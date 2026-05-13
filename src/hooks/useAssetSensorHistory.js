@@ -50,3 +50,4 @@ export const useAssetSensorHistory = (assetId, limit = 50) => {
 
   return { history, loading };
 };
+
